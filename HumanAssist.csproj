@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>HumanAssist</RootNamespace>
+    <AssemblyName>GRT-HumanAssist</AssemblyName>
+    <AssemblyTitle>GRT HumanAssist Platform</AssemblyTitle>
+    <AssemblyDescription>Advanced AI-powered human assistance platform by GRT Assist 369 Automations and Security Pvt Ltd</AssemblyDescription>
+    <AssemblyCompany>GRT Assist 369 Automations and Security Pvt Ltd</AssemblyCompany>
+    <AssemblyProduct>GRT HumanAssist</AssemblyProduct>
+    <AssemblyCopyright>Copyright © 2026 GRT Assist 369 Automations and Security Pvt Ltd</AssemblyCopyright>
+    <AssemblyTrademark>GRT HumanAssist</AssemblyTrademark>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Database & ORM -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0" />
+    
+    <!-- Authentication & Security -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="7.0.3" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="7.0.3" />
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Twitter" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" Version="8.0.0" />
+    
+    <!-- API Documentation -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+    
+    <!-- AI & ML Integration -->
+    <PackageReference Include="OpenAI" Version="2.9.1" />
+    
+    <!-- HTTP Client & Networking -->
+    <PackageReference Include="HttpClientFactory" Version="1.0.0" />
+    
+    <!-- Logging & Monitoring -->
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+    
+    <!-- Encryption & Hashing -->
+    <PackageReference Include="NaCl.Core" Version="2.0.0" />
+    
+    <!-- Code Analysis & Generation -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.5.0" />
+    
+    <!-- Validation -->
+    <PackageReference Include="FluentValidation" Version="11.8.0" />
+  </ItemGroup>
+
+</Project>
