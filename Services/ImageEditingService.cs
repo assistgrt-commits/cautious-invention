@@ -17,13 +17,13 @@ public interface IImageEditingService
     Task<(bool success, Stream editedImage, string? error)> AdjustBrightnessAsync(Stream imageStream, double factor);
     Task<(bool success, Stream editedImage, string? error)> AdjustContrastAsync(Stream imageStream, double factor);
     Task<(bool success, Stream editedImage, string? error)> AdjustSaturationAsync(Stream imageStream, double factor);
-    Task<(bool success, Stream editedImage, string? error)> ApplyFilterAsync(Stream imageStream, string filterName);
+    Task<(bool success, Stream editedImage, string? error)> ApplyFilterAsync(Stream imageStream, string filterName, float intensity);
     
     // Advanced Editing
     Task<(bool success, Stream editedImage, string? error)> ApplyBlurAsync(Stream imageStream, int radius);
     Task<(bool success, Stream editedImage, string? error)> ApplySharpenAsync(Stream imageStream, double strength);
     Task<(bool success, Stream editedImage, string? error)> RemoveBackgroundAsync(Stream imageStream);
-    Task<(bool success, Stream editedImage, string? error)> ApplyWatermarkAsync(Stream imageStream, string text, string position);
+    Task<(bool success, Stream editedImage, string? error)> ApplyWatermarkAsync(Stream imageStream, string text, float opacity);
     
     // Format & Compression
     Task<(bool success, Stream editedImage, string? error)> ConvertFormatAsync(Stream imageStream, string targetFormat);
@@ -31,7 +31,7 @@ public interface IImageEditingService
     Task<(bool success, string metadata, string? error)> GetImageMetadataAsync(Stream imageStream);
     
     // Batch Operations
-    Task<(bool success, List<Stream> editedImages, string? error)> BatchEditAsync(List<Stream> imageStreams, string operation);
+    Task<(bool success, List<Stream> editedImages, string? error)> BatchEditAsync(List<Stream> imageStreams, string[] operations);
     
     // Logging
     Task<bool> LogEditingOperationAsync(int userId, string operation, string details);
@@ -173,14 +173,14 @@ public class ImageEditingService : IImageEditingService
         }
     }
 
-    public async Task<(bool success, Stream editedImage, string? error)> ApplyFilterAsync(Stream imageStream, string filterName)
+    public async Task<(bool success, Stream editedImage, string? error)> ApplyFilterAsync(Stream imageStream, string filterName, float intensity)
     {
         try
         {
             var buffer = new byte[imageStream.Length];
             await imageStream.ReadAsync(buffer);
             
-            _logger.LogInformation("Filter {FilterName} applied to image", filterName);
+            _logger.LogInformation("Filter {FilterName} applied to image with intensity {Intensity}", filterName, intensity);
             
             var resultStream = new MemoryStream(buffer);
             return (true, resultStream, null);
@@ -249,14 +249,14 @@ public class ImageEditingService : IImageEditingService
         }
     }
 
-    public async Task<(bool success, Stream editedImage, string? error)> ApplyWatermarkAsync(Stream imageStream, string text, string position)
+    public async Task<(bool success, Stream editedImage, string? error)> ApplyWatermarkAsync(Stream imageStream, string text, float opacity)
     {
         try
         {
             var buffer = new byte[imageStream.Length];
             await imageStream.ReadAsync(buffer);
             
-            _logger.LogInformation("Watermark added at position {Position}", position);
+            _logger.LogInformation("Watermark added with opacity {Opacity}", opacity);
             
             var resultStream = new MemoryStream(buffer);
             return (true, resultStream, null);
@@ -330,7 +330,7 @@ public class ImageEditingService : IImageEditingService
         }
     }
 
-    public async Task<(bool success, List<Stream> editedImages, string? error)> BatchEditAsync(List<Stream> imageStreams, string operation)
+    public async Task<(bool success, List<Stream> editedImages, string? error)> BatchEditAsync(List<Stream> imageStreams, string[] operations)
     {
         try
         {
@@ -343,7 +343,7 @@ public class ImageEditingService : IImageEditingService
                 results.Add(new MemoryStream(buffer));
             }
             
-            _logger.LogInformation("Batch edit operation {Operation} applied to {Count} images", operation, imageStreams.Count);
+            _logger.LogInformation("Batch edit operations {Operations} applied to {Count} images", string.Join(", ", operations), imageStreams.Count);
             
             return (true, results, null);
         }

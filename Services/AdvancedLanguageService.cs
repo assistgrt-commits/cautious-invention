@@ -57,11 +57,13 @@ public async Task<(bool success, string translatedText, string? error)> Translat
     {
         try
         {
-            var prompt = $"""Translate the following text from {sourceLanguage} to {targetLanguage} in a formal, literary style suitable for reading/comprehension:
-            
+            var prompt = $@"
+Translate the following text from {sourceLanguage} to {targetLanguage} in a formal, literary style suitable for reading/comprehension:
+
 Text: {text}
 
-Provide only the translated text without any explanations.""";
+Provide only the translated text without any explanations.
+";
 
             var result = await PerformAITranslationAsync(prompt, sourceLanguage, targetLanguage, "reading");
             if (result.success)
@@ -82,11 +84,13 @@ public async Task<(bool success, string translatedText, string? error)> Translat
     {
         try
         {
-            var prompt = $"""Translate the following text from {sourceLanguage} to {targetLanguage} in a professional, business-appropriate style suitable for writing:
-            
+            var prompt = $@"
+Translate the following text from {sourceLanguage} to {targetLanguage} in a professional, business-appropriate style suitable for writing:
+
 Text: {text}
 
-Provide only the translated text without any explanations.""";
+Provide only the translated text without any explanations.
+";
 
             var result = await PerformAITranslationAsync(prompt, sourceLanguage, targetLanguage, "writing");
             if (result.success)
@@ -107,12 +111,14 @@ public async Task<(bool success, string translatedText, string? error)> Translat
     {
         try
         {
-            var prompt = $"""Translate the following text from {sourceLanguage} to {targetLanguage}, considering the context provided:
+            var prompt = $@"
+Translate the following text from {sourceLanguage} to {targetLanguage}, considering the context provided:
 
 Context: {context}
 Text: {text}
 
-Provide only the translated text without any explanations.""";
+Provide only the translated text without any explanations.
+";
 
             var result = await PerformAITranslationAsync(prompt, sourceLanguage, targetLanguage, "editing");
             if (result.success)
@@ -129,7 +135,7 @@ Provide only the translated text without any explanations.""";
     }
 
     // SPEAKING MODE: Conversational, natural translation
-    public async Task<(bool success, string translatedText, string? error)> TranslateSpeakingAsync(Stream audioStream, string sourceLanguage, string targetLanguage)
+    public async Task<(bool success, string translatedText, string? error)> TranslateSpeakingAsync(Stream audioStream, string sourceLanguage, string targetLanguage, int userId)
     {
         try
         {
@@ -142,13 +148,20 @@ Provide only the translated text without any explanations.""";
                 var transcribedText = await TranscribeAudioAsync(audioBytes, sourceLanguage);
                 
                 // Then translate in conversational style
-                var prompt = $@"Translate the following spoken text from {sourceLanguage} to {targetLanguage} in a natural, conversational style:
-                
+                var prompt = $@"
+Translate the following spoken text from {sourceLanguage} to {targetLanguage} in a natural, conversational style:
+
 Text: {transcribedText}
 
-Provide only the translated text without any explanations.";
+Provide only the translated text without any explanations.
+";
 
-                return await PerformAITranslationAsync(prompt, sourceLanguage, targetLanguage, "speaking");
+                var result = await PerformAITranslationAsync(prompt, sourceLanguage, targetLanguage, "speaking");
+                if (result.success)
+                {
+                    await LogTranslationAsync(userId, "speaking", sourceLanguage, targetLanguage, transcribedText.Length);
+                }
+                return result;
             }
         }
         catch (Exception ex)
@@ -159,7 +172,7 @@ Provide only the translated text without any explanations.";
     }
 
     // SOUND MODE: Translate and synthesize back to audio with frequency matching
-    public async Task<(bool success, Stream translatedAudio, string? error)> TranslateSoundAsync(Stream audioStream, string sourceLanguage, string targetLanguage)
+    public async Task<(bool success, Stream translatedAudio, string? error)> TranslateSoundAsync(Stream audioStream, string sourceLanguage, string targetLanguage, int userId)
     {
         try
         {
@@ -177,7 +190,9 @@ Provide only the translated text without any explanations.";
                 var transcribedText = await TranscribeAudioAsync(audioBytes, sourceLanguage);
                 
                 // Translate
-                var prompt = $@"Translate: {transcribedText}";
+                var prompt = $@"
+Translate: {transcribedText}
+";
                 var (transSuccess, translatedText, transError) = await PerformAITranslationAsync(prompt, sourceLanguage, targetLanguage, "sound");
                 if (!transSuccess)
                     return (false, null, transError);
@@ -188,7 +203,7 @@ Provide only the translated text without any explanations.";
                 // Adjust frequency to match original
                 if (freqSuccess && originalFrequency > 0)
                 {
-                    var adjustStream = await AdjustAudioFrequencyAsync(synthesizedStream, originalFrequency);
+                    var adjustStream = await AdjustAudioFrequencyAsync(synthesizedStream, originalFrequency, userId);
                     return (true, adjustStream, null);
                 }
                 
@@ -203,7 +218,7 @@ Provide only the translated text without any explanations.";
     }
 
     // SOUND REPLACEMENT: Replace audio while maintaining frequency
-    public async Task<(bool success, Stream editedAudio, string? error)> ReplaceSoundWithFrequencyMatchAsync(Stream audioStream, string sourceLanguage, string targetLanguage)
+    public async Task<(bool success, Stream editedAudio, string? error)> TranslateSoundReplacementAsync(Stream audioStream, string sourceLanguage, string targetLanguage, int userId)
     {
         try
         {
@@ -223,7 +238,7 @@ Provide only the translated text without any explanations.";
                 // Match frequency with high precision
                 if (freqSuccess && originalFrequency > 0)
                 {
-                    var frequencyMatched = await AdjustAudioFrequencyAsync(synthesized, originalFrequency);
+                    var frequencyMatched = await AdjustAudioFrequencyAsync(synthesized, originalFrequency, userId);
                     _logger.LogInformation("Sound replaced with frequency matching: {OriginalFreq} Hz", originalFrequency);
                     return (true, frequencyMatched, null);
                 }
@@ -262,7 +277,7 @@ Provide only the translated text without any explanations.";
         }
     }
 
-    public async Task<(bool success, Stream adjustedAudio, string? error)> AdjustAudioFrequencyAsync(Stream audioStream, double targetFrequency)
+    public async Task<(bool success, Stream adjustedAudio, string? error)> AdjustAudioFrequencyAsync(Stream audioStream, double targetFrequency, int userId)
     {
         try
         {
@@ -285,7 +300,7 @@ Provide only the translated text without any explanations.";
     }
 
     // SIMULTANEOUS/REAL-TIME Translation
-    public async Task<(bool success, TranslationResult result, string? error)> TranslateSimultaneousAsync(Stream audioStream, string sourceLanguage, string targetLanguage)
+    public async Task<(bool success, TranslationResult result, string? error)> TranslateSimultaneousAsync(Stream audioStream, string sourceLanguage, string targetLanguage, int userId)
     {
         try
         {
@@ -339,7 +354,7 @@ Provide only the translated text without any explanations.";
         return await Task.FromResult(languages);
     }
 
-    public async Task<(bool success, string? error)> SetUserLanguagePreferencesAsync(int userId, List<string> languages)
+    public async Task<(bool success, string? error)> SetUserLanguagePreferencesAsync(int userId, string preferredSourceLanguage, string preferredTargetLanguage)
     {
         try
         {
@@ -350,13 +365,15 @@ Provide only the translated text without any explanations.";
                 prefs = new UserLanguagePreference
                 {
                     UserId = userId,
-                    PrimaryLanguage = languages.FirstOrDefault() ?? "en"
+                    PreferredLanguageCode = preferredSourceLanguage,
+                    SecondaryLanguageCode = preferredTargetLanguage
                 };
                 _context.UserLanguagePreferences.Add(prefs);
             }
             else
             {
-                prefs.PrimaryLanguage = languages.FirstOrDefault() ?? "en";
+                prefs.PreferredLanguageCode = preferredSourceLanguage;
+                prefs.SecondaryLanguageCode = preferredTargetLanguage;
             }
             
             await _context.SaveChangesAsync();
@@ -424,21 +441,4 @@ Provide only the translated text without any explanations.";
             return (false, string.Empty, ex.Message);
         }
     }
-}
-
-public class LanguageInfo
-{
-    public string Code { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string NativeName { get; set; } = string.Empty;
-}
-
-public class TranslationResult
-{
-    public string SourceLanguage { get; set; } = string.Empty;
-    public string TargetLanguage { get; set; } = string.Empty;
-    public string SourceText { get; set; } = string.Empty;
-    public string TranslatedText { get; set; } = string.Empty;
-    public string Mode { get; set; } = string.Empty; // reading, writing, editing, speaking, sound, simultaneous
-    public DateTime Timestamp { get; set; }
 }

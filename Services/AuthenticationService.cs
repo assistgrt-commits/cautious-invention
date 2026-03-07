@@ -245,9 +245,9 @@ public class AuthenticationService : IAuthenticationService
             _context.SocialAuthUsers.Add(socialAuthUser);
             await _context.SaveChangesAsync();
 
-            var token = GenerateJwtToken(user);
+            var jwtToken = GenerateJwtToken(user);
             _logger.LogInformation("New social user created and authenticated: {Provider} {Email}", provider, email);
-            return (true, token, null);
+            return (true, jwtToken, null);
         }
         catch (Exception ex)
         {

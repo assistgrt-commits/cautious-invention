@@ -81,7 +81,7 @@ public class SoundReplacementService : ISoundReplacementService
             };
 
             _logger.LogInformation("Audio frequency detected: {Frequency} Hz", frequency);
-            return await Task.FromResult((true, frequency, null));
+            return await Task.FromResult<(bool success, int frequency, string? error)>((true, frequency, null));
         }
         catch (Exception ex)
         {

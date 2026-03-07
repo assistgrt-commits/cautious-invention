@@ -74,14 +74,14 @@ namespace HumanAssist.Controllers
         /// Create a new environment
         /// </summary>
         [HttpPost]
-        public async Task<IActionResult> CreateEnvironment([FromBody] CreateEnvironmentRequest request)
+        public async Task<IActionResult> CreateEnvironment([FromBody] HumanAssist.Services.CreateEnvironmentRequest request)
         {
             try
             {
                 if (string.IsNullOrEmpty(request.Name))
                     return BadRequest("Environment name is required");
 
-                var (success, error) = await _multiEnvironmentService.CreateEnvironmentAsync(request);
+                (bool success, string? error) = await _multiEnvironmentService.CreateEnvironmentAsync(request);
                 
                 if (!success)
                     return BadRequest(new { message = error });
@@ -100,11 +100,11 @@ namespace HumanAssist.Controllers
         /// Update an existing environment
         /// </summary>
         [HttpPut("{environmentName}")]
-        public async Task<IActionResult> UpdateEnvironment(string environmentName, [FromBody] UpdateEnvironmentRequest request)
+        public async Task<IActionResult> UpdateEnvironment(string environmentName, [FromBody] HumanAssist.Services.UpdateEnvironmentRequest request)
         {
             try
             {
-                var (success, error) = await _multiEnvironmentService.UpdateEnvironmentAsync(environmentName, request);
+                (bool success, string? error) = await _multiEnvironmentService.UpdateEnvironmentAsync(environmentName, request);
                 
                 if (!success)
                     return NotFound(new { message = error });

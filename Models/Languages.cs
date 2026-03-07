@@ -39,3 +39,21 @@ public class UserLanguagePreference
     // Navigation
     public User? User { get; set; }
 }
+
+public class TranslationResult
+{
+    public string SourceLanguage { get; set; } = string.Empty;
+    public string TargetLanguage { get; set; } = string.Empty;
+    public string SourceText { get; set; } = string.Empty;
+    public string TranslatedText { get; set; } = string.Empty;
+    public string Mode { get; set; } = string.Empty; // reading, writing, editing, speaking, sound, etc.
+    public DateTime Timestamp { get; set; }
+    public Stream? AudioStream { get; set; } // For audio translations
+}
+
+public class LanguageInfo
+{
+    public string Code { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string NativeName { get; set; } = string.Empty;
+}

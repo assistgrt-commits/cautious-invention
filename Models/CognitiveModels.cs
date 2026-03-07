@@ -653,6 +653,34 @@ public class ProcessOptimization
     }
 }
 
+// Statistics and Reporting Classes
+
+public class WorkProcessStatistics
+{
+    public int TotalProcesses { get; set; }
+    public int ActiveProcesses { get; set; }
+    public int CompletedProcesses { get; set; }
+    public double AverageEfficiency { get; set; }
+    public double AverageQuality { get; set; }
+    public int TotalExecutions { get; set; }
+    public Dictionary<string, int> ProcessesByCategory { get; set; } = new Dictionary<string, int>();
+    public Dictionary<string, double> EfficiencyByCategory { get; set; } = new Dictionary<string, double>();
+}
+
+// Assessment Statistics
+
+public class CognitiveAssessmentStatistics
+{
+    public int TotalAssessments { get; set; }
+    public double AverageFocusLevel { get; set; }
+    public double AverageMemoryRetention { get; set; }
+    public double AverageProblemSolving { get; set; }
+    public double AverageCreativity { get; set; }
+    public double AverageEmotionalIntelligence { get; set; }
+    public double AverageStressManagement { get; set; }
+    public double AverageOverallScore { get; set; }
+}
+
 // DTO Classes for API Requests
 
 public class MindActivityData

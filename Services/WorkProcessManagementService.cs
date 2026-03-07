@@ -21,6 +21,8 @@ public interface IWorkProcessManagementService
     Task<(bool success, string? error)> ExecuteAutomationRuleAsync(int ruleId, Dictionary<string, object> context, int userId);
     Task<(bool success, ProcessOptimization optimization, string? error)> OptimizeWorkProcessAsync(int processId, int userId);
     Task<List<ProcessMetric>> GetProcessMetricsAsync(int processId, int userId);
+    Task<WorkProcessStatistics> GetWorkProcessStatisticsAsync();
+    Task<List<AutomationExecution>> GetAutomationExecutionHistoryAsync(int userId);
 }
 
 public class WorkProcessManagementService : IWorkProcessManagementService
@@ -444,5 +446,36 @@ public class WorkProcessManagementService : IWorkProcessManagementService
     private double EstimateImprovement(WorkProcess process)
     {
         return process.Metrics?.Average(m => m.Efficiency) * 0.2 ?? 0.15;
+    }
+
+    public async Task<WorkProcessStatistics> GetWorkProcessStatisticsAsync()
+    {
+        var processes = await _context.WorkProcesses.ToListAsync();
+        var metrics = await _context.ProcessMetrics.ToListAsync();
+
+        var stats = new WorkProcessStatistics
+        {
+            TotalProcesses = processes.Count,
+            ActiveProcesses = processes.Count(p => p.Status == "Active"),
+            CompletedProcesses = processes.Count(p => p.Status == "Completed"),
+            AverageEfficiency = metrics.Any() ? metrics.Average(m => m.Efficiency) : 0,
+            AverageQuality = metrics.Any() ? metrics.Average(m => m.Quality) : 0,
+            TotalExecutions = metrics.Count,
+            ProcessesByCategory = processes.GroupBy(p => p.Category ?? "Uncategorized")
+                                           .ToDictionary(g => g.Key, g => g.Count()),
+            EfficiencyByCategory = metrics.GroupBy(m => m.Process?.Category ?? "Uncategorized")
+                                          .ToDictionary(g => g.Key, g => g.Any() ? g.Average(m => m.Efficiency) : 0)
+        };
+
+        return stats;
+    }
+
+    public async Task<List<AutomationExecution>> GetAutomationExecutionHistoryAsync(int userId)
+    {
+        return await _context.AutomationExecutions
+            .Where(e => e.UserId == userId)
+            .Include(e => e.Rule)
+            .OrderByDescending(e => e.ExecutedAt)
+            .ToListAsync();
     }
 }

@@ -9,16 +9,17 @@ using Microsoft.AspNetCore.Authentication.Twitter;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using AuthService = HumanAssist.Services.IAuthenticationService;
 
 [ApiController]
 [Route("api/[controller]")]
 public class SocialAuthController : ControllerBase
 {
-    private readonly IAuthenticationService _authService;
+    private readonly AuthService _authService;
     private readonly ILogger<SocialAuthController> _logger;
 
     public SocialAuthController(
-        IAuthenticationService authService,
+        AuthService authService,
         ILogger<SocialAuthController> logger)
     {
         _authService = authService;

@@ -16,8 +16,14 @@ public interface ICognitiveSkillsService
     Task<(bool success, NanoTechExpertise expertise, string? error)> TrainNanoTechExpertiseAsync(int userId, Dictionary<string, object> trainingData);
     Task<(bool success, RoboticsExpertise expertise, string? error)> TrainRoboticsExpertiseAsync(int userId, Dictionary<string, object> trainingData);
     Task<(bool success, AutomationExpertise expertise, string? error)> TrainAutomationExpertiseAsync(int userId, Dictionary<string, object> trainingData);
+    Task<(bool success, NanoTechExpertise? expertise, string? error)> GetNanoTechExpertiseAsync(int userId);
+    Task<(bool success, RoboticsExpertise? expertise, string? error)> GetRoboticsExpertiseAsync(int userId);
+    Task<(bool success, AutomationExpertise? expertise, string? error)> GetAutomationExpertiseAsync(int userId);
     Task<List<CognitiveSkill>> GetUserCognitiveSkillsAsync(int userId);
     Task<(bool success, string? error)> UpdateCognitiveSkillAsync(int userId, CognitiveSkill skill);
+    Task<List<CognitiveSkill>> GetCognitiveSkillsAsync(int userId);
+    Task<List<CognitiveSkill>> GetCognitiveSkillsByCategoryAsync(int userId, string category);
+    Task<CognitiveAssessmentStatistics> GetCognitiveAssessmentStatisticsAsync(int userId);
 }
 
 public class CognitiveSkillsService : ICognitiveSkillsService
@@ -331,5 +337,73 @@ public class CognitiveSkillsService : ICognitiveSkillsService
             _logger.LogError(ex, "Error updating cognitive skill for user {UserId}", userId);
             return (false, ex.Message);
         }
+    }
+
+    public async Task<(bool success, NanoTechExpertise? expertise, string? error)> GetNanoTechExpertiseAsync(int userId)
+    {
+        try
+        {
+            var expertise = await _context.NanoTechExpertises.FirstOrDefaultAsync(e => e.UserId == userId);
+            return (true, expertise, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting nano tech expertise for user {UserId}", userId);
+            return (false, null, ex.Message);
+        }
+    }
+
+    public async Task<(bool success, RoboticsExpertise? expertise, string? error)> GetRoboticsExpertiseAsync(int userId)
+    {
+        try
+        {
+            var expertise = await _context.RoboticsExpertises.FirstOrDefaultAsync(e => e.UserId == userId);
+            return (true, expertise, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting robotics expertise for user {UserId}", userId);
+            return (false, null, ex.Message);
+        }
+    }
+
+    public async Task<(bool success, AutomationExpertise? expertise, string? error)> GetAutomationExpertiseAsync(int userId)
+    {
+        try
+        {
+            var expertise = await _context.AutomationExpertises.FirstOrDefaultAsync(e => e.UserId == userId);
+            return (true, expertise, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting automation expertise for user {UserId}", userId);
+            return (false, null, ex.Message);
+        }
+    }
+
+    public async Task<List<CognitiveSkill>> GetCognitiveSkillsAsync(int userId)
+    {
+        return await _context.CognitiveSkills.Where(s => s.UserId == userId).ToListAsync();
+    }
+
+    public async Task<List<CognitiveSkill>> GetCognitiveSkillsByCategoryAsync(int userId, string category)
+    {
+        return await _context.CognitiveSkills.Where(s => s.UserId == userId && s.SkillCategory == category).ToListAsync();
+    }
+
+    public async Task<CognitiveAssessmentStatistics> GetCognitiveAssessmentStatisticsAsync(int userId)
+    {
+        var assessments = await _context.CognitiveProfiles.Where(p => p.UserId == userId).ToListAsync();
+        return new CognitiveAssessmentStatistics
+        {
+            TotalAssessments = assessments.Count,
+            AverageFocusLevel = assessments.Any() ? assessments.Average(a => a.FocusLevel) : 0,
+            AverageMemoryRetention = assessments.Any() ? assessments.Average(a => a.MemoryRetention) : 0,
+            AverageProblemSolving = assessments.Any() ? assessments.Average(a => a.ProblemSolving) : 0,
+            AverageCreativity = assessments.Any() ? assessments.Average(a => a.Creativity) : 0,
+            AverageEmotionalIntelligence = assessments.Any() ? assessments.Average(a => a.EmotionalIntelligence) : 0,
+            AverageStressManagement = assessments.Any() ? assessments.Average(a => a.StressManagement) : 0,
+            AverageOverallScore = assessments.Any() ? assessments.Average(a => a.OverallScore) : 0
+        };
     }
 }

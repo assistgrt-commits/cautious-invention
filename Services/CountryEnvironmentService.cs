@@ -237,7 +237,7 @@ public class CountryEnvironmentService : ICountryEnvironmentService
                 .Include(c => c.WorkProcesses)
                 .FirstOrDefaultAsync(c => c.CountryCode == countryCode.ToUpper());
 
-            return country?.WorkProcesses ?? new List<CountryWorkProcess>();
+            return country?.WorkProcesses.ToList() ?? new List<CountryWorkProcess>();
         }
         catch (Exception ex)
         {

@@ -500,7 +500,7 @@ public class AdvancedTranslationService : IAdvancedTranslationService
                 confidence = ratio > 0.3 && ratio < 3.0 ? 0.92 : 0.75;
             }
 
-            return await Task.FromResult((true, confidence, null));
+            return await Task.FromResult<(bool success, double confidence, string? error)>((true, confidence, null));
         }
         catch (Exception ex)
         {

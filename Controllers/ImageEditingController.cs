@@ -178,7 +178,7 @@ namespace HumanAssist.Controllers
                 if (!result.success)
                     return BadRequest(new { message = result.error });
 
-                return File(result.data, "image/jpeg", $"saturation_{factor}_{file.FileName}");
+                return File(result.editedImage, "image/jpeg", $"saturation_{factor}_{file.FileName}");
             }
             catch (Exception ex)
             {
@@ -206,7 +206,7 @@ namespace HumanAssist.Controllers
                 if (!result.success)
                     return BadRequest(new { message = result.error });
 
-                return File(result.data, "image/jpeg", $"filtered_{filterName}_{file.FileName}");
+                return File(result.editedImage, "image/jpeg", $"filtered_{filterName}_{file.FileName}");
             }
             catch (Exception ex)
             {
@@ -230,11 +230,11 @@ namespace HumanAssist.Controllers
                 await file.CopyToAsync(stream);
                 stream.Position = 0;
 
-                var result = await _imageEditingService.ApplyBlurAsync(stream, radius);
+                var result = await _imageEditingService.ApplyBlurAsync(stream, (int)radius);
                 if (!result.success)
                     return BadRequest(new { message = result.error });
 
-                return File(result.data, "image/jpeg", $"blurred_{radius}_{file.FileName}");
+                return File(result.editedImage, "image/jpeg", $"blurred_{(int)radius}_{file.FileName}");
             }
             catch (Exception ex)
             {
@@ -258,11 +258,11 @@ namespace HumanAssist.Controllers
                 await file.CopyToAsync(stream);
                 stream.Position = 0;
 
-                var result = await _imageEditingService.ApplySharpenAsync(stream, amount);
+                var result = await _imageEditingService.ApplySharpenAsync(stream, (double)amount);
                 if (!result.success)
                     return BadRequest(new { message = result.error });
 
-                return File(result.data, "image/jpeg", $"sharpened_{amount}_{file.FileName}");
+                return File(result.editedImage, "image/jpeg", $"sharpened_{amount}_{file.FileName}");
             }
             catch (Exception ex)
             {
@@ -290,7 +290,7 @@ namespace HumanAssist.Controllers
                 if (!result.success)
                     return BadRequest(new { message = result.error });
 
-                return File(result.data, "image/png", $"no_bg_{file.FileName}");
+                return File(result.editedImage, "image/png", $"no_bg_{file.FileName}");
             }
             catch (Exception ex)
             {
@@ -318,7 +318,7 @@ namespace HumanAssist.Controllers
                 if (!result.success)
                     return BadRequest(new { message = result.error });
 
-                return File(result.data, "image/jpeg", $"watermarked_{file.FileName}");
+                return File(result.editedImage, "image/jpeg", $"watermarked_{file.FileName}");
             }
             catch (Exception ex)
             {
@@ -354,7 +354,7 @@ namespace HumanAssist.Controllers
                     _ => "image/jpeg"
                 };
 
-                return File(result.data, contentType, $"converted.{targetFormat}");
+                return File(result.editedImage, contentType, $"converted.{targetFormat}");
             }
             catch (Exception ex)
             {
@@ -382,7 +382,7 @@ namespace HumanAssist.Controllers
                 if (!result.success)
                     return BadRequest(new { message = result.error });
 
-                return File(result.data, "image/jpeg", $"compressed_q{quality}_{file.FileName}");
+                return File(result.editedImage, "image/jpeg", $"compressed_q{quality}_{file.FileName}");
             }
             catch (Exception ex)
             {
@@ -410,7 +410,7 @@ namespace HumanAssist.Controllers
                 if (!result.success)
                     return BadRequest(new { message = result.error });
 
-                return Ok(result.data);
+                return Ok(result.metadata);
             }
             catch (Exception ex)
             {
@@ -423,32 +423,32 @@ namespace HumanAssist.Controllers
         /// Batch edit multiple images
         /// </summary>
         [HttpPost("batch-edit")]
-        public async Task<IActionResult> BatchEditImages([FromForm] List<IFormFile> files, [FromForm] string operations)
+        public async Task<IActionResult> BatchEditImages([FromForm] List<IFormFile> files, [FromForm] string[] operations)
         {
             try
             {
                 if (files == null || files.Count == 0)
                     return BadRequest("No files provided");
 
-                var fileStreams = new List<(Stream stream, string name)>();
+                var fileStreams = new List<Stream>();
                 foreach (var file in files)
                 {
                     var stream = new MemoryStream();
                     await file.CopyToAsync(stream);
                     stream.Position = 0;
-                    fileStreams.Add((stream, file.FileName));
+                    fileStreams.Add(stream);
                 }
 
                 var result = await _imageEditingService.BatchEditAsync(fileStreams, operations);
                 if (!result.success)
                 {
-                    foreach (var (stream, _) in fileStreams)
+                    foreach (var stream in fileStreams)
                         stream.Dispose();
                     return BadRequest(new { message = result.error });
                 }
 
                 // Return first edited image or success message
-                return Ok(new { message = "Batch editing completed", count = result.data?.Count ?? 0 });
+                return Ok(new { message = "Batch editing completed", count = result.editedImages?.Count ?? 0 });
             }
             catch (Exception ex)
             {
